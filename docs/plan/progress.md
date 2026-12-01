@@ -9,6 +9,15 @@ Before 2026-11-24 each session wrote a separate handoff:
 [2026-11-10](handoff-2026-11-10.md), [2026-11-05](handoff-2026-11-05.md). They're kept as
 history; their open items are now in the task list.
 
+## 2026-12-01: checksums and build provenance for releases
+- The owner asked how users can check a download. `release.yml` already signed every file with
+  Sigstore; it now also writes `SHA256SUMS` before signing (so it's signed too) and records
+  GitHub build provenance (`actions/attest-build-provenance` v4.2.2, pinned; skipped for a
+  private repository). README has a "Checking a download" section;
+  `docs/repository-management.md` section 9 has the checks and the private-repository note.
+- Tested: `tests/test_release.py` checks the workflow's text. The workflow itself still has
+  never run on GitHub (TASK-4, TASK-36).
+
 ## 2026-11-25: MCP Apps and elicitation
 - Found while answering how chat apps show interactive views: Cairnward's MCP proxy passes no
   `resources`, so MCP Apps (`ui://` pages, the first official MCP extension) never show through

@@ -181,6 +181,25 @@ can't see what a chat app does outside its own sandbox if you run the app unconf
 locking doesn't erase earlier plaintext from disks or old backups. Read the
 [threat model](docs/threat-model.md) before relying on it.
 
+## Checking a download
+Each release has a `SHA256SUMS` file, and every file is signed with
+[Sigstore](https://www.sigstore.dev) by this repository's release workflow. Download the files you
+want, `SHA256SUMS` and `SHA256SUMS.sigstore.json` into one folder, then:
+
+```bash
+# the checksum file was signed by this repository's release workflow for this tag
+uvx sigstore@4.5.1 verify identity \
+  --cert-identity "https://github.com/c23075/cairnward/.github/workflows/release.yml@refs/tags/v0.1.0" \
+  --cert-oidc-issuer https://token.actions.githubusercontent.com \
+  --bundle SHA256SUMS.sigstore.json SHA256SUMS
+# and your downloads match it
+sha256sum --check --ignore-missing SHA256SUMS
+```
+
+Use the tag you downloaded in place of `v0.1.0`. A matching checksum alone only shows the download
+isn't damaged; the signature shows it's the original. With the GitHub CLI, `gh attestation verify
+<file> --repo c23075/cairnward` checks GitHub's build provenance too.
+
 ## Documentation
 
 All the docs, grouped by reader: [docs/README.md](docs/README.md). The main ones:
