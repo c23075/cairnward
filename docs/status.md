@@ -70,6 +70,7 @@ were A, W and C numbers ([map](plan/progress.md#ids-before-2026-11-25)).
 | TASK-20 | Low | repo | Delete the merged branches | 12 were left on 2026-11-06, all contained in `main`. An agent session can't delete them ([commands](repository-management.md#2-branches)) |
 | TASK-21 | Low | repo | Allow only merge commits (Settings → General) | Every merged PR so far used one; turning off squash and rebase keeps the history consistent |
 | TASK-22 | Low | decision | Accept or reject ADR-0021, managed mode for Cairnsteward | Proposed 2026-11-11; nothing is built until it's accepted ([ADR](adr/0021-managed-mode.md)) |
+| TASK-70 | Low | decision, audit | Take up or keep deferring ADR-0023, research provenance | Deferred on 2026-11-28 and recorded on 2026-12-01 ([ADR](adr/0023-research-provenance.md)): salted or keyed digests, a SHA-256 content digest on artifact.write records, and a selective-disclosure export. Nothing is built. Revisit when a research plugin needs a provenance record; the maths pipeline plans that for its provenance phase. |
 
 Done:
 - **TASK-54** (2026-11-16): WSL2 checklist on the laptop. Done except replication (step 7), which is TASK-31. Found I42 ([results](wsl2.md#results))
@@ -264,6 +265,7 @@ Read from the code. Connections to real outside services haven't been tried yet.
 | Backups | restic encrypts them before they leave |
 
 ## Recent changes
+- ADR-0023 recorded as **deferred** (2026-12-01, [ADR](adr/0023-research-provenance.md)): research provenance from the audit log, written for the maths research plan. Nothing built; when to take it up is TASK-70. The same day, the clone URL in the quick start was fixed (PR 77)
 - I37 and I39 fixed (2026-11-24, D85, D86): TLS inspection needs isolation unless you allow it, and a client's own key can be limited to some environments, with new clients limited to the default one. Threat model v0.8 and [review](reviews/threat-model-2026-11-24.md)
 - Repository (2026-11-25): the task list moved to Backlog.md, in [backlog/](../backlog/), with a board (`backlog browser`), new `TASK-n` IDs, and a CI job that checks every task and this page (ADR-0022 revised, D84)
 - Repository (2026-11-24): pending work in one list, then `plan/tasks.json`, with this page's action, agent and testing sections generated from it, and a [progress log](plan/progress.md) instead of dated handoffs (D84, [ADR-0022](adr/0022-one-task-list-and-a-progress-log.md), proposed). Before it, in PR 68: AGENTS.md for every coding agent, a pre-commit secret scan and an OpenSSF Scorecard workflow (D83)

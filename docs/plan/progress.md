@@ -9,6 +9,21 @@ Before 2026-11-24 each session wrote a separate handoff:
 [2026-11-10](handoff-2026-11-10.md), [2026-11-05](handoff-2026-11-05.md). They're kept as
 history; their open items are now in the task list.
 
+## 2026-12-01: the clone URL, and ADR-0023 recorded as deferred
+- The owner's maths research plan listed three Cairnward items. Two are done here; the third
+  needed no change.
+  - The quick start and the setup guide still cloned the old repository name: fixed in PR 77.
+    It uses the empty `fix/quickstart-clone-url` branch left on 2026-11-28, whose tip was
+    already in `main`, so the push was a fast-forward and that branch no longer needs deleting.
+    The gitleaks hook ran this time: Go fetched its 1.24.11 toolchain from the module proxy.
+  - ADR-0023, research provenance from the audit log, is saved as drafted in the plan on
+    2026-11-28, with status Deferred; "Deferred" is added to the ADR statuses. Its statements
+    were checked against the code: digests are plain SHA-256 (`audit/log.py`), and
+    `artifact.write` records only the commit id (`plugins/services.py`) of a SHA-1 repository.
+- New: TASK-70, the owner's choice of when to take ADR-0023 up. Nothing in Cairnward depends on
+  the maths pipeline.
+- Ran: the pre-commit hooks and `tasks.py check`. No code changed, so no tests ran.
+
 ## 2026-11-25: MCP Apps and elicitation
 - Found while answering how chat apps show interactive views: Cairnward's MCP proxy passes no
   `resources`, so MCP Apps (`ui://` pages, the first official MCP extension) never show through

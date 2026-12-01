@@ -1,6 +1,6 @@
 # Architecture Decision Records
 
-One short file per significant decision, in the format: context, options, decision, consequences. Status is one of *Proposed*, *Accepted*, *Superseded by ADR-NNNN*.
+One short file per significant decision, in the format: context, options, decision, consequences. Status is one of *Proposed*, *Accepted*, *Deferred* (recorded so the design isn't lost, nothing built), *Superseded by ADR-NNNN*.
 
 ADRs are never edited after acceptance except to change their status; a changed decision gets a new ADR that supersedes the old one. The decisions table in [spec §2](../spec.md#2-decisions-log) is the index.
 
@@ -28,5 +28,6 @@ ADRs are never edited after acceptance except to change their status; a changed 
 | [0020](0020-rust-egress-and-audit.md) | Rust egress data path and audit writer, split from Python policy, in stages | Accepted; stages 1–5 done, opt-in until run for real (TASK-10) |
 | [0021](0021-managed-mode.md) | Managed mode: an opt-in link to an enterprise control plane (Cairnsteward) | Proposed |
 | [0022](0022-one-task-list-and-a-progress-log.md) | One task list and a progress log | Proposed |
+| [0023](0023-research-provenance.md) | Research provenance from the audit log | Deferred |
 
 Template: copy [`template.md`](template.md).
