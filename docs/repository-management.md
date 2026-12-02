@@ -258,7 +258,8 @@ aren't on.
 4. The release workflow does the rest:
    - checks the tag against the version;
    - builds, checks the wheel, and installs it;
-   - writes an SBOM, and signs everything with Sigstore;
+   - writes an SBOM and a `SHA256SUMS` file, and signs everything with Sigstore;
+   - records GitHub build provenance for the wheel, the source archive and `SHA256SUMS`;
    - leaves a **draft** release with the files and signatures.
 5. Before publishing, download a file and its `.sigstore.json` from the draft, and check it was
    signed by this repository's workflow for this tag:
@@ -268,7 +269,15 @@ aren't on.
      --cert-oidc-issuer https://token.actions.githubusercontent.com \
      --bundle cairnward-0.1.0-py3-none-any.whl.sigstore.json cairnward-0.1.0-py3-none-any.whl
    ```
-6. Read the draft's notes, add a link to the changelog section, then publish.
+   Check `SHA256SUMS` the same way (its bundle is `SHA256SUMS.sigstore.json`), and
+   `sha256sum --check --ignore-missing SHA256SUMS` against the downloaded files.
+6. Read the draft's notes, add a link to the changelog section and to
+   [checking a download](../README.md#checking-a-download), then publish.
+
+A private repository stops at "Refuse to sign": Sigstore writes the repository's name and the
+signer to a public log. Make the repository public, or set the repository variable
+`ALLOW_PUBLIC_SIGNING_LOG` to `true`. GitHub's build provenance is skipped for a private repository
+(it needs GitHub Enterprise Cloud there).
 
 If the workflow fails, fix the cause in a PR. Then delete the tag, on GitHub and locally, and tag
 the new merge. Never move a tag that was published.

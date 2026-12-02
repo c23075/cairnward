@@ -96,3 +96,7 @@ def test_release_workflow_rules() -> None:
         assert "${{" not in block
     # the private-repository refusal comes before signing
     assert text.index("ALLOW_PUBLIC_SIGNING_LOG") < text.index("sigstore@")
+    # a checksum file, made before signing so it's signed too, and build provenance for it
+    assert "sha256sum -- * > SHA256SUMS" in text
+    assert text.index("SHA256SUMS") < text.index("sigstore@")
+    assert "attestations: write" in text and "dist/SHA256SUMS" in text
