@@ -9,6 +9,23 @@ Before 2026-11-24 each session wrote a separate handoff:
 [2026-11-10](handoff-2026-11-10.md), [2026-11-05](handoff-2026-11-05.md). They're kept as
 history; their open items are now in the task list.
 
+## 2026-12-01: the clone URL, and ADR-0023 recorded as deferred
+- The owner's to-do list named three Cairnward items. Two are done here; the third needed no
+  change.
+  - The quick start and the setup guide still cloned the old repository name: fixed in PR 77.
+    It uses the empty `fix/quickstart-clone-url` branch left on 2026-11-28, whose tip was
+    already in `main`, so the push was a fast-forward and that branch no longer needs deleting.
+    The gitleaks hook ran this time: Go fetched its 1.24.11 toolchain from the module proxy.
+  - ADR-0023, verifiable provenance from the audit log, is recorded with status Deferred;
+    "Deferred" is added to the ADR statuses. It was drafted on 2026-11-28 for research use and
+    made generic on 2026-12-02 at the owner's request: compliance audits, disputes about what
+    an agent did, and research workflows are examples, with domain parts left to plugins. Its statements
+    were checked against the code: digests are plain SHA-256 (`audit/log.py`), and
+    `artifact.write` records only the commit id (`plugins/services.py`) of a SHA-1 repository.
+- New: TASK-70, the owner's choice of when to take ADR-0023 up. Nothing in Cairnward depends on
+  any research project.
+- Ran: the pre-commit hooks and `tasks.py check`. No code changed, so no tests ran.
+
 ## 2026-12-01: checksums and build provenance for releases
 - The owner asked how users can check a download. `release.yml` already signed every file with
   Sigstore; it now also writes `SHA256SUMS` before signing (so it's signed too) and records
