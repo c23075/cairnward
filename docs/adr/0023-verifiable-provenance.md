@@ -18,6 +18,11 @@ That someone may be an auditor, a reviewer, or the other side of a dispute. Exam
   models, prompts, time and failed attempts behind a result. A dated, verifiable record of one's
   own prompts also helps in priority disputes over unpublished work. A research plugin, such as
   the literature-review plugin, would save its outputs through Cairnward and rely on these records.
+- **Due diligence and OSINT.** A finding is worth what its sources are, and sources change or
+  vanish. A snapshot of each source, saved as an artifact with its date, shows what was retrieved
+  then, and selective disclosure lets a client check one finding without seeing other matters.
+  Limits: egress records hosts, not full addresses or content, so the snapshot must be saved on
+  purpose (a plugin's job); and pages read outside Cairnward, such as in a browser, aren't recorded.
 
 The audit log already gives most of this:
 - every effect is recorded before it happens, in a hash chain;
