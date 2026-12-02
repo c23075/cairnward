@@ -86,7 +86,7 @@ sudo apt install git bubblewrap socat ripgrep
 Install Cairnward from the repository:
 
 ```bash
-git clone https://github.com/c23075/possessed-incantation.git ~/cairnward
+git clone https://github.com/c23075/cairnward.git ~/cairnward
 ```
 
 ```bash

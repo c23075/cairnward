@@ -15,7 +15,7 @@ source ~/.bashrc && fnm install 22 && fnm use 22
 ```
 Then Cairnward itself (from the repository):
 ```bash
-git clone https://github.com/c23075/possessed-incantation.git ~/projects/cairnward
+git clone https://github.com/c23075/cairnward.git ~/projects/cairnward
 ```
 ```bash
 cd ~/projects/cairnward && uv sync
