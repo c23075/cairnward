@@ -1,14 +1,23 @@
-# ADR-0023: Research provenance from the audit log
+# ADR-0023: Verifiable provenance from the audit log
 
 - Status: Deferred (2026-11-28). Recorded so the design isn't lost; nothing is built.
-- Date: 2026-11-28
-- Spec: §5.2, D49, D69, D79, D81; respects ADR-0017 (research stays a plugin)
+- Date: 2026-11-28, made generic 2026-12-02
+- Spec: §5.2, D49, D69, D79, D81; respects ADR-0017 (domain features stay in plugins)
 
 ## Context
-AI-assisted research, mathematics in particular, needs a record that shows who or what did
-each step, and when, without publishing unpublished ideas. Disclosure guidance (September 2026)
-asks for the models, prompts, time, cost and failed attempts behind a result. Priority disputes
-over unpublished work show that a dated, verifiable record of one's own prompts has value.
+People who route agents through Cairnward sometimes need to show someone else what passed
+through it, and when, without handing over the whole log or the content of every conversation.
+That someone may be an auditor, a reviewer, or the other side of a dispute. Examples:
+- **Compliance audits.** An auditor asks which model calls and tool calls an agent made for one
+  task, and whether a given file the agent wrote is the one that was approved. The owner wants
+  to prove those records, and nothing else, without exposing other clients' traffic.
+- **Disputes about what an agent did.** A record that a prompt or a file existed at a date, and
+  has not changed since, settles who sent what, as long as it can be checked without trusting
+  this machine.
+- **Research workflows.** Disclosure guidance for AI-assisted work (September 2026) asks for the
+  models, prompts, time and failed attempts behind a result. A dated, verifiable record of one's
+  own prompts also helps in priority disputes over unpublished work. A research plugin, such as
+  the literature-review plugin, would save its outputs through Cairnward and rely on these records.
 
 The audit log already gives most of this:
 - every effect is recorded before it happens, in a hash chain;
@@ -21,29 +30,30 @@ The audit log already gives most of this:
   proved without the rest of the log;
 - `cairnward-audit-rs` verifies an export independently (D81).
 
-Gaps for this use:
+Gaps:
 1. Digests are plain SHA-256. A short prompt or reply can be recovered by hashing guesses,
    so a digest is not a safe commitment to low-entropy content.
 2. An `artifact.write` record holds the Git commit id. That binds the content only through
    Git's SHA-1 objects, and checking it needs the artifact repository. The record has no
    SHA-256 of the content that an outsider could check on its own.
 3. No export bundles chosen records, their Merkle proofs and the matching vault plaintext for
-   a third party such as a referee.
+   a third party such as an auditor or a reviewer.
 4. Only traffic through Cairnward is recorded. Use of a provider's web app is not, and the log
    records the model name the API returned, not proof of which model ran.
 
 ## Options
-1. Do nothing: research plugins keep their own logs. Cheapest; no tamper evidence for them.
-2. Generic core features, research-specific parts in a plugin: keyed or salted commitments for
+1. Do nothing: anyone who needs this keeps their own records. Cheapest; no tamper evidence.
+2. Generic core features, domain-specific parts in plugins: keyed or salted commitments for
    digests (salt kept in the vault, revealed with the plaintext); a SHA-256 content digest
-   added to `artifact.write` records; a selective-disclosure export. A research plugin,
-   outside this repository as ADR-0017 requires, records Lean statements, proof exports and
-   checking reports as artifacts.
-3. Research features in core: simplest to wire, but breaks ADR-0017.
+   added to `artifact.write` records; a selective-disclosure export. A plugin, outside this
+   repository as ADR-0017 requires, decides what it saves as artifacts: a compliance plugin its
+   evidence files, a research plugin its drafts and checking reports.
+3. Domain features in core (audit-report templates, research records): simplest to wire, but
+   breaks ADR-0017 and makes Cairnward more than a gateway.
 
 ## Decision
-Deferred. If taken up, option 2, because it keeps the core generic and gives every user, not
-only researchers, safer digests, checkable artifact records and selective disclosure.
+Deferred. If taken up, option 2, because it keeps the core generic: every user gets safer
+digests, checkable artifact records and selective disclosure, whatever their work.
 
 ## Consequences
 - Salted digests change the record format: a new record version, old records still verifying,
