@@ -23,6 +23,8 @@ history; their open items are now in the task list.
   the real fake MCP server checking the audit log holds no argument text, and the dashboard in
   a real Chromium with a tool-call approval whose arguments hold markup (shown as text, not
   run). Full suite: 813 passed, 110 skipped (sandbox, Rust and similar not set up here).
+- New: TASK-76, an `approval_detail` setting (brief, standard, full); `brief` counts as a
+  weakening.
 - The browser test needed the container's own Chromium (`executablePath`, not committed), and
   it logs a 404 that also happens without this change; not investigated.
 
