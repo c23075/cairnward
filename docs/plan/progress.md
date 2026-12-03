@@ -16,6 +16,10 @@ history; their open items are now in the task list.
 - New tasks for the identity's gaps that had none: TASK-77 (an identity per agent), TASK-78
   (redact attachments and images), TASK-79 (alerts from the audit log), TASK-80 (owner: whether
   the roadmap includes central policy and a fleet view for companies).
+- `docs/overview.md` gains "Provenance and traceability": what Cairnward records for research,
+  OSINT and audits, what it doesn't (sources, links from findings to sources, safe disclosure,
+  traffic outside it, which model ran), and how it relates to traceability, explainability,
+  interpretability and teachability.
 - Ran: `tasks.py check`. Docs and the task list only.
 
 ## 2026-12-03: approvals show what a tool call would send (TASK-75)

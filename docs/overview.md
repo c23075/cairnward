@@ -51,6 +51,43 @@ On one person's machine, that makes Cairnward most of the governance stack: you 
 it enforces it, and its log is the record. In a company it is the local enforcement point and a
 source of evidence; deciding policy and watching many machines belong to the central layers below.
 
+## Provenance and traceability
+
+Cairnward keeps a dated, tamper-evident record of what an agent did through it. That record is the
+base for provenance in research, OSINT and audits; turning it into a record of sources and findings
+is a plugin's job ([ADR-0017](adr/0017-research-as-a-plugin.md)).
+
+**What it records**, for traffic through Cairnward:
+- Every model and tool call: what, when, through which client or run, and the model name the
+  provider reported. Records hold SHA-256 digests of prompts and replies, not the text.
+- The full conversation text, in the encrypted vault, so a result can be reproduced.
+- Every outbound connection by host, per run (`cairnward audit egress`).
+- Files a plugin saves through `/cairnward/artifacts`, as Git commits, each with an audit record.
+- Proof that the record wasn't changed, and when it existed: the hash chain, signed checkpoints
+  anchored hourly to a private repository, optional RFC 3161 timestamps, and proofs for single
+  records ([spec §5.2](spec.md)).
+
+**What it doesn't do:**
+- **Record sources.** Egress sees the host, not the page or what came back. With TLS inspection on
+  (off by default) it checks each request's method and path and audits the path as a digest, still
+  not the content. A snapshot of each source has to be saved on purpose.
+- **Link findings to sources.** Citations and quotes belong in a research plugin.
+- **Disclose safely.** Digests of short prompts can be guessed, a saved file's record holds only its
+  commit id, and there is no export of chosen records for a reviewer: deferred
+  [ADR-0023](adr/0023-verifiable-provenance.md).
+- **Cover other traffic,** such as pages read in a browser or a provider's own web app.
+- **Prove which model ran,** only the name the provider's API reported.
+
+**How it relates to the usual principles:**
+
+| Principle | Part of Cairnward's job? |
+|---|---|
+| Traceability | Yes, the core: who did what, when and through which path, tamper-evident and dated |
+| Explainability of its own decisions | Yes: each allow, deny or ask carries Cairnward's reason, and `cairnward policy explain` shows a decision without running it |
+| Explainability of the model's decisions | No: the model is untrusted, so Cairnward checks what it does, not why |
+| Interpretability | Only of its own policy, which stays in plain settings files with predictable risk tiers. The model's internals are out of scope |
+| Teachability | Only as teaching the user: warnings, `doctor` and docs on what each setting weakens. Remembered approvals are the one way policy "learns", which is why high-risk actions are never remembered |
+
 ## Where it sits in an agentic system stack
 
 
