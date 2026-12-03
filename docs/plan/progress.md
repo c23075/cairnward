@@ -9,6 +9,16 @@ Before 2026-11-24 each session wrote a separate handoff:
 [2026-11-10](handoff-2026-11-10.md), [2026-11-05](handoff-2026-11-05.md). They're kept as
 history; their open items are now in the task list.
 
+## 2026-12-03: where Cairnward sits between agents and MCP; a red-team check
+- The owner asked whether the docs say how Cairnward relates to MCP hosts, clients and servers
+  and to agent harnesses, and whether it is a monitor. The stack table in `overview.md` covered
+  the layers but not that. New section there: Cairnward is the model provider and one MCP server
+  to the harness, an ordinary client to models and servers, not an orchestrator; it enforces
+  inline, before each effect, and a sandboxed agent can't route around it.
+- New: TASK-71, red-teaming Cairnward with an AI pen-test plugin (a check, `could-reveal-bugs`,
+  `security`), to complement the outside review (TASK-9, TASK-39).
+- Ran: `tasks.py check`. Docs only.
+
 ## 2026-12-01: the clone URL, and ADR-0023 recorded as deferred
 - The owner's to-do list named three Cairnward items. Two are done here; the third needed no
   change.

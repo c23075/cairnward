@@ -154,6 +154,7 @@ Outside reports arrive as GitHub issues. One that changes the project's state al
 <!-- Generated from backlog/ by scripts/tasks.py; change tasks with `backlog`, not here. -->
 ### Could reveal real bugs
 - [ ] Qwen Code, opencode and Goose with the home folder hidden (TASK-30)
+- [ ] Red-team Cairnward with an AI pen-test plugin: Run an AI penetration-testing agent or plugin against Cairnward, as an adversarial agent inside its own sandbox: try to escape the sandbox or egress allow-list, reach the network or local model servers directly, get a model to approve its own actions, change pinned MCP tools unnoticed, tamper with the audit log or vault, or leak redacted text. Record each attempt and its result, and add confirmed findings to the [threat model](threat-model.md). This complements the outside review (TASK-9, TASK-39); it doesn't replace a human reviewer. (TASK-71)
 - [x] Full check on `main`, 2026-11-04: Overall fail (report on the `dev` branch). The coding eval passed; research results are in the plugin's repository. Chat clients were skipped because none has made a model call yet (TASK-61)
 - [x] Aider's full task with the home folder hidden, 2026-11-05: Passed 3 of 3 (228, 459 and 564 s). Aider's request to `raw.githubusercontent.com` was denied each run and did no harm (TASK-62)
 - [x] WSL2 checklist on the laptop, 2026-11-16: Replication not tried (TASK-31) (TASK-66)
@@ -244,6 +245,7 @@ Outside reports arrive as GitHub issues. One that changes the project's state al
 
 ### security
 - [ ] Outside review (TASK-9) (TASK-39)
+- [ ] Red-team Cairnward with an AI pen-test plugin: Run an AI penetration-testing agent or plugin against Cairnward, as an adversarial agent inside its own sandbox: try to escape the sandbox or egress allow-list, reach the network or local model servers directly, get a model to approve its own actions, change pinned MCP tools unnoticed, tamper with the audit log or vault, or leak redacted text. Record each attempt and its result, and add confirmed findings to the [threat model](threat-model.md). This complements the outside review (TASK-9, TASK-39); it doesn't replace a human reviewer. (TASK-71)
 
 ### wsl2
 - [x] WSL2 checklist on the laptop, 2026-11-16: Replication not tried (TASK-31) (TASK-66)
@@ -265,6 +267,7 @@ Read from the code. Connections to real outside services haven't been tried yet.
 | Backups | restic encrypts them before they leave |
 
 ## Recent changes
+- Overview (2026-12-03): [where Cairnward sits](overview.md#where-it-sits-between-agents-models-and-mcp-servers) between agents, models and MCP servers, and why it enforces rather than only monitors. New check TASK-71: red-team it with an AI pen-test plugin
 - ADR-0023 recorded as **deferred** (2026-12-01, [ADR](adr/0023-verifiable-provenance.md)): verifiable provenance from the audit log, for showing an auditor or reviewer chosen records without the rest. Nothing built; when to take it up is TASK-70. The same day, the clone URL in the quick start was fixed (PR 77)
 - I37 and I39 fixed (2026-11-24, D85, D86): TLS inspection needs isolation unless you allow it, and a client's own key can be limited to some environments, with new clients limited to the default one. Threat model v0.8 and [review](reviews/threat-model-2026-11-24.md)
 - Repository (2026-11-25): the task list moved to Backlog.md, in [backlog/](../backlog/), with a board (`backlog browser`), new `TASK-n` IDs, and a CI job that checks every task and this page (ADR-0022 revised, D84)
