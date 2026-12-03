@@ -170,6 +170,7 @@ Outside reports arrive as GitHub issues. One that changes the project's state al
 - [ ] OAuth token refresh inside the sandbox (TASK-33)
 - [ ] A run with `sandbox = "openshell"` against a real OpenShell gateway (TASK-17) (TASK-34)
 - [ ] TLS inspection with real agents and outside sites (TASK-18) (TASK-35)
+- [ ] Try remote access from a phone: Follow [the remote guide](clients/remote.md) from a real phone (SSH tunnel over Tailscale or WireGuard) and a second laptop: chat through the gateway, answer an approval through the tunnelled dashboard, and check the audit log names the device's client. Remote access is a non-goal (spec §1.2); the guide has only been reasoned from the code. (TASK-77)
 - [x] Locking a conversation and its artifacts from the dashboard on a live isolated server: Found and fixed a bug (`tests/isolation/test_owner_flows.py`) (TASK-58)
 - [x] Dashboard settings and "back up now" in isolated mode: Settings never worked there, now fixed (`tests/isolation/test_owner_flows.py`) (TASK-59)
 - [x] Locking a plugin's item (a research library) through a live isolated server, 2026-11-05 (TASK-63)
@@ -206,6 +207,7 @@ Outside reports arrive as GitHub issues. One that changes the project's state al
 - [ ] Qwen Code, opencode and Goose with the home folder hidden (TASK-30)
 - [ ] Chat clients: Open WebUI, Jan, LibreChat (TASK-41)
 - [ ] A real remote MCP server and OAuth provider (TASK-45)
+- [ ] Try remote access from a phone: Follow [the remote guide](clients/remote.md) from a real phone (SSH tunnel over Tailscale or WireGuard) and a second laptop: chat through the gateway, answer an approval through the tunnelled dashboard, and check the audit log names the device's client. Remote access is a non-goal (spec §1.2); the guide has only been reasoned from the code. (TASK-77)
 
 ### dashboard
 - [ ] Manual accessibility: keyboard only, a screen reader, 200% zoom (TASK-40)

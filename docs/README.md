@@ -4,7 +4,7 @@ Grouped by what you're here to do. Start with the [overview](overview.md) if you
 
 ## Using it
 - [Getting started](getting-started.md): install, choose a privacy preset, connect a client
-- [Clients](clients/): setup for each tested chat app and coding agent ([checklist](clients/checklist.md) for trying a new one), [MCP](clients/mcp.md), [running clients in containers](clients/containers.md)
+- [Clients](clients/): setup for each tested chat app and coding agent ([checklist](clients/checklist.md) for trying a new one), [MCP](clients/mcp.md), [running clients in containers](clients/containers.md), [from another device](clients/remote.md) (unsupported)
 - [Operations](operations.md): running it day to day
 - [WSL2](wsl2.md): Windows through WSL2
 - [Plugins](plugins.md): the plugin contract, for MCP servers built for Cairnward
