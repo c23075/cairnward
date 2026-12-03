@@ -12,9 +12,10 @@ import secrets
 import sys
 import threading
 import time
+import unicodedata
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Literal, Protocol, TextIO
+from typing import Any, Literal, Protocol, TextIO
 
 Scope = Literal["once", "conversation", "environment"]
 Risk = Literal["low", "medium", "high"]
@@ -34,6 +35,10 @@ class ApprovalRequest:
     rememberable: bool = True
     run_id: str | None = None
     needs_secret: bool = False  # the approver also asks for a passphrase (e.g. encrypt)
+    # For a tool call: what it would send, shortened, secrets masked and unprintable characters
+    # escaped (arguments_preview), and the SHA-256 of all of it. Neither is audited as text.
+    arguments: str | None = None
+    arguments_digest: str | None = None
 
 
 @dataclass(frozen=True)
@@ -136,10 +141,64 @@ class ApprovalMemory:
 
 
 LATE_S = 600  # how long a request the client gave up on can still be answered
+PREVIEW_CHARS = 2000  # of a tool call's arguments, in an approval request
+
+
+def _printable(text: str) -> str:
+    """Escape what could fake or hide text where the request is shown: control characters
+    (terminal escapes), format characters (bidirectional overrides, zero-width and tag
+    characters), separators, surrogates, private-use and unassigned code points."""
+    out = []
+    for ch in text:
+        if unicodedata.category(ch) in ("Cc", "Cf", "Cs", "Co", "Cn", "Zl", "Zp"):
+            code = ord(ch)
+            out.append(f"\\u{code:04x}" if code <= 0xFFFF else f"\\U{code:08x}")
+        else:
+            out.append(ch)
+    return "".join(out)
+
+
+def arguments_preview(arguments: Any, scanner: Any | None = None,
+                      limit: int = PREVIEW_CHARS) -> str:  # fmt: skip
+    """A tool call's arguments as the approver sees them: JSON, secrets masked (when a
+    redaction `scanner` is given), unprintable characters escaped, cut at `limit`."""
+    import json
+
+    text = json.dumps(arguments, ensure_ascii=False, default=str)
+    head = text[: limit + 256]  # a margin, so a secret cut at the limit is still found
+    if scanner is not None:
+        from cairnward.redaction import mask_secrets
+
+        head = mask_secrets(scanner, head)
+    head = _printable(head)
+    if len(head) <= limit and len(text) <= limit + 256:
+        return head
+    return f"{head[:limit]}… ({len(text):,} characters in all)"
+
+
+def arguments_digest(arguments: Any) -> str:
+    """SHA-256 of the arguments' canonical JSON: two requests match only if it does."""
+    import hashlib
+    import json
+
+    text = json.dumps(arguments, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+                      default=str)  # fmt: skip
+    return hashlib.sha256(text.encode()).hexdigest()
 
 
 def _retry_key(r: ApprovalRequest) -> tuple[str | None, ...]:
-    return (r.kind, r.target, r.client, r.conversation_id, r.run_id, r.environment)
+    # The arguments count: a retry with different arguments is a different request.
+    return (r.kind, r.target, r.client, r.conversation_id, r.run_id, r.environment,
+            r.arguments_digest)  # fmt: skip
+
+
+def _same_request(a: ApprovalRequest, b: ApprovalRequest) -> bool:
+    """What "yes to all like it" may answer together: same action, target and arguments."""
+    return (a.kind, a.target, a.arguments_digest) == (b.kind, b.target, b.arguments_digest)
+
+
+def _asked_key(r: ApprovalRequest) -> tuple[str, str, str]:
+    return (r.run_id or f"client:{r.client}", r.kind, r.target)
 
 
 @dataclass
@@ -150,6 +209,7 @@ class _Pending:
     done: threading.Event = field(default_factory=threading.Event)
     answer: ApprovalAnswer | None = None
     gave_up: float | None = None  # when the waiting request timed out
+    asked: int = 1  # how many requests like it (action and target) this run or client has made
 
 
 class ApprovalInbox:
@@ -171,6 +231,7 @@ class ApprovalInbox:
         self.notify = notify
         self._pending: dict[str, _Pending] = {}
         self._retry: dict[tuple[str | None, ...], float] = {}
+        self._asked: dict[tuple[str, str, str], int] = {}
         self._lock = threading.Condition()
         self._version = 0
         self._closed = False
@@ -195,10 +256,13 @@ class ApprovalInbox:
             return ApprovalAnswer(False, by="shutdown")
         with self._lock:
             self._expire(now)
+            if len(self._asked) > 10_000:  # bounded: counts are a hint, not a record
+                self._asked.clear()
+            asked = self._asked[_asked_key(req)] = self._asked.get(_asked_key(req), 0) + 1
             key = _retry_key(req)
             if not req.needs_secret and self._retry.pop(key, 0) > now:
                 return ApprovalAnswer(True, "once", by="user (answered after a retry)")
-            item = _Pending(secrets.token_hex(6), req, now)
+            item = _Pending(secrets.token_hex(6), req, now, asked=asked)
             self._pending[item.id] = item
             self._changed()
         if self.notify is not None:
@@ -243,13 +307,14 @@ class ApprovalInbox:
 
     def answer_similar(self, request_id: str, granted: bool, scope: Scope = "once",
                        by: str = "user") -> int:  # fmt: skip
-        """Answer this request and every other pending one with the same kind and target."""
+        """Answer this request and every other pending one with the same kind, target and
+        arguments (a tool call with different arguments is asked about separately)."""
         with self._lock:
             first = self._pending.get(request_id)
             if first is None:
                 return 0
             same = [p.id for p in self._pending.values()
-                    if (p.req.kind, p.req.target) == (first.req.kind, first.req.target)
+                    if _same_request(p.req, first.req)
                     and not p.done.is_set() and not p.req.needs_secret]  # fmt: skip
         return sum(self.answer(pid, granted, scope, by) for pid in same)
 
@@ -265,10 +330,7 @@ class ApprovalInbox:
             out = []
             for p in items:
                 d = self._describe(p)
-                d["similar"] = sum(
-                    1 for q in items
-                    if q is not p and (q.req.kind, q.req.target) == (p.req.kind, p.req.target)
-                )  # fmt: skip
+                d["similar"] = sum(1 for q in items if q is not p and _same_request(q.req, p.req))
                 out.append(d)
             return out
 
@@ -288,6 +350,7 @@ class ApprovalInbox:
             "provenance": list(r.provenance), "rememberable": r.rememberable,
             "needs_secret": r.needs_secret, "gave_up": p.gave_up is not None,
             "age_s": round(time.time() - p.created, 1),
+            "arguments": r.arguments, "arguments_digest": r.arguments_digest, "asked": p.asked,
         }  # fmt: skip
 
 

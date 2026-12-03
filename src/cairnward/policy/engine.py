@@ -82,6 +82,10 @@ class Action:
     # Plugins whose output came before this action (ADR-0017, rule 6): it needs approval.
     plugin_output: tuple[str, ...] = ()
     details: dict[str, Any] = field(default_factory=dict)
+    # A tool call's arguments for the approver: a preview (shortened, secrets masked) and
+    # their SHA-256. Shown in approval requests only, never audited as text.
+    arguments: str | None = None
+    arguments_digest: str | None = None
 
 
 @dataclass(frozen=True)
@@ -301,6 +305,7 @@ class PolicyEngine:
             client=action.client, initiated_by=action.initiated_by,
             provenance=action.provenance,
             run_id=action.run_id,
+            arguments=action.arguments, arguments_digest=action.arguments_digest,
             rememberable=rule.risk != "high" and action.kind not in USER_ONLY,
             needs_secret=action.kind == "encrypt",
         )  # fmt: skip

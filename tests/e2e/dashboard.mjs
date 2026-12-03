@@ -27,6 +27,9 @@ out.firstTab = await page.evaluate(() => document.activeElement.textContent);
 await page.waitForSelector("article.card");
 out.approvalTitle = await page.textContent("article.card h2");
 out.provenanceShown = await page.isVisible("article.card .warnbox");
+out.argumentsShown = await page.textContent("article.card pre.wrap");
+out.pwned3 = await page.evaluate(() => window.pwned3 === 1);
+out.environmentButton = await page.textContent("article.card button:has-text('this environment')");
 await page.click("article.card button.primary");
 await page.waitForSelector("text=Nothing is waiting.");
 

@@ -623,6 +623,10 @@ See [threat-model.md](threat-model.md). It treats third-party clients and agents
   - *medium* (a new host, a write outside artifacts): asked once per host or scope, with "remember for this environment"
   - *high* (user-only actions, a hosted backend, sending detected secrets): always asked, never remembered.
   Similar pending approvals are answered together (`a` in `cairnward approvals`).
+- **What a tool call's request shows** (TASK-75, 2026-12-03). Besides the action, target, Cairnward's own reason and where it came from, a request for a tool call shows **what it would send**: its arguments as JSON, cut at 2,000 characters, with secrets masked by the redaction patterns, and control, format and other unprintable characters escaped so they can't fake or hide text in a terminal or the dashboard. It also shows the arguments' SHA-256 and how many requests for the same tool this run (or client) has made.
+  - A yes for the conversation or the environment covers the tool whatever it later sends; the buttons and keys say "any arguments".
+  - "Yes to all like it" answers only requests with identical arguments, and a late yes covers a client's retry only if its arguments are the same.
+  - The preview is shown, never audited: audit records keep digests, as before. Desktop notifications and the server log show only the action and target.
 - **How "ask" works with `approvals`** (T0.8).
   - A setting that explicitly says *ask* (`network = "ask"`, `hosted_backends = "ask"`) always asks, whatever the approvals level, because you chose it.
   - Risk-tier asks follow `approvals`: `off` allows, `high_only` asks for high risk, `tiered` asks for medium and high.
