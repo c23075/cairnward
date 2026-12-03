@@ -10,7 +10,8 @@ disagree with the code, the code was checked, and this page follows it.
 - **One person, one machine.** Cairnward is built for a single user on their own computer.
   - Multi-user or team servers, remote access and cloud hosting are non-goals (spec §1.2).
   - There are no user accounts, roles or single sign-on.
-  - It listens only on this machine, and won't bind elsewhere.
+  - It listens only on this machine, and won't bind elsewhere. An SSH tunnel from another
+    device should work, untested ([remote guide](clients/remote.md)).
   - Whoever controls the OS account controls Cairnward.
 - **Not production ready.** The same assistant that wrote the code also reviewed it and wrote
   the threat model. No independent security review has been done (TASK-9).

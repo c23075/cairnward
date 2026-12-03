@@ -9,6 +9,21 @@ Before 2026-11-24 each session wrote a separate handoff:
 [2026-11-10](handoff-2026-11-10.md), [2026-11-05](handoff-2026-11-05.md). They're kept as
 history; their open items are now in the task list.
 
+## 2026-12-03: guide for using Cairnward from another device (TASK-77)
+- New `docs/clients/remote.md`: reach the gateway and dashboard from a laptop or phone through an
+  SSH tunnel (over Tailscale or WireGuard for a phone), with a key per device, and why Tailscale
+  Serve, reverse proxies or exposing Ollama are the wrong way. Linked from `docs/README.md` and
+  `docs/limitations.md`. Remote access stays a non-goal (spec §1.2); no code changed.
+- Worked out from the code only: the `Host` check (`gateway/app.py`, `dashboard/app.py`) accepts
+  any loopback name on any port, and the dashboard's `Origin` check needs the same port, so the
+  tunnel must keep port numbers. Nothing was run from a real second device.
+- New: TASK-77, a check to try it from a real phone and laptop.
+
+## 2026-12-03: overview compares IronClaw and SurfSense
+- `docs/overview.md` has a new section, "How it differs from similar projects", comparing
+  Cairnward with IronClaw and SurfSense. It's based on those projects' READMEs and listings only;
+  neither was run, alone or behind Cairnward. Docs only; no tasks touched.
+
 ## 2026-12-03: approvals show what a tool call would send (TASK-75)
 - An approval for a tool call showed the server and tool but not the arguments (I43, T-42).
   Requests now carry a preview of the arguments (JSON, cut at 2,000 characters, secrets masked

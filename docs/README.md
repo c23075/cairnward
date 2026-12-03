@@ -4,13 +4,13 @@ Grouped by what you're here to do. Start with the [overview](overview.md) if you
 
 ## Using it
 - [Getting started](getting-started.md): install, choose a privacy preset, connect a client
-- [Clients](clients/): setup for each tested chat app and coding agent ([checklist](clients/checklist.md) for trying a new one), [MCP](clients/mcp.md), [running clients in containers](clients/containers.md)
+- [Clients](clients/): setup for each tested chat app and coding agent ([checklist](clients/checklist.md) for trying a new one), [MCP](clients/mcp.md), [running clients in containers](clients/containers.md), [from another device](clients/remote.md) (unsupported)
 - [Operations](operations.md): running it day to day
 - [WSL2](wsl2.md): Windows through WSL2
 - [Plugins](plugins.md): the plugin contract, for MCP servers built for Cairnward
 
 ## Evaluating it
-- [Overview](overview.md): what it is and where it sits in an agentic system stack
+- [Overview](overview.md): what it is and where it sits in an agentic system stack, and how it differs from similar projects
 - [Status](status.md): where things stand, open issues, what's tested for real and what only against stand-ins
 - [Limitations](limitations.md): what the protections don't do, in one place
 - [Agent security and privacy today](landscape.md): the state of the industry, and how Cairnward compares

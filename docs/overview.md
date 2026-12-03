@@ -105,3 +105,28 @@ control outside the model, which is treated as untrusted. It fits best where cen
 weak: local or self-hosted models with regulated data, separating data classes or matters, and
 agents on people's own machines. The central layers are what a company [must add](compliance-governance.md#what-the-company-must-add),
 and the [planned control plane](plan/enterprise-poc.md) would supply some of them. Its first piece, a read-only fleet view of sessions across instances, is [Cairnsteward](https://github.com/c23075/cairnsteward), which is now planned as the full enterprise control plane: users, model risk management and evidence for GRC tools ([ADR-0021](adr/0021-managed-mode.md), proposed).
+
+## How it differs from similar projects
+
+Two open-source projects that come up in comparisons work at other layers, so they're closer to
+things that could run behind Cairnward than to alternatives. What's said about them here comes
+from their own READMEs and listings (checked 2026-12-03), not from reading their code or any
+independent audit. Neither has been tried with Cairnward.
+
+| | **Cairnward** | **[IronClaw](https://github.com/nearai/ironclaw)** (NEAR AI) | **[SurfSense](https://github.com/MODSetter/SurfSense)** |
+|---|---|---|---|
+| **What it is** | A gateway that enforces rules on what an agent does | A personal AI assistant in Rust, a security-focused version of OpenClaw | A self-hosted research and knowledge app, presented as an open alternative to NotebookLM and Perplexity |
+| **Is it an agent?** | No. Planning and choosing tools stay with the harness | Yes. It runs the model-and-tools loop itself | It includes agents (scheduled research, briefs, alerts), but it's an application, not an enforcement layer |
+| **Containment** | Any agent runs in an OS sandbox with no network of its own; Cairnward is its only way out | Its own untrusted tools run in WebAssembly sandboxes with permissions per capability; API keys are kept from the model | A web app; access control is roles on search spaces (Owner, Admin, Editor, Viewer) |
+| **Main job** | Model gateway, MCP proxy, policy and approvals, redaction, egress proxy, audit log, transcript vault | Being a secure assistant you talk to | Gathering 25+ sources (Drive, Slack, Notion, GitHub, Jira, search engines) and answering with citations |
+| **Trust in the model** | Untrusted; enforcement sits outside the model and its clients | IronClaw's own runtime enforces its sandbox | Trusts itself and the model you configure |
+| **Hosting** | One person's machine or one agent workload; local or hosted models, per environment | Locally, or on NEAR AI Cloud in trusted execution environments; NEAR AI models by default, others supported | Self-hosted server, models through LiteLLM |
+
+- **IronClaw** puts security inside one agent. Cairnward puts it outside, so it applies to
+  whichever agent you use, including one whose code or model you don't trust. IronClaw could in
+  principle run behind Cairnward, but it isn't a documented client.
+- **SurfSense** does the research and knowledge-base work that Cairnward leaves out; here that is
+  a separate project ([ADR-0017](adr/0017-research-as-a-plugin.md)). It accepts
+  OpenAI-compatible models, so it could use Cairnward's model gateway and get redaction, provider
+  rules and audit records for its model calls. Its connectors make their own network requests,
+  which Cairnward sees only if SurfSense runs in the sandbox with egress through Cairnward.
