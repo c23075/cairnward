@@ -29,6 +29,7 @@ from cairnward.policy import (
     PolicyEngine,
     host_matches,
 )
+from cairnward.policy.approvals import PREVIEW_CHARS
 
 
 class RunIn(BaseModel):
@@ -84,6 +85,8 @@ class AskIn(BaseModel):
     provenance: list[str] = Field(default_factory=list, max_length=50)
     rememberable: bool = True
     run_id: str | None = None
+    arguments: str | None = Field(default=None, max_length=PREVIEW_CHARS + 100)
+    arguments_digest: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
 
 
 class EgressSessionIn(BaseModel):

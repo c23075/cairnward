@@ -21,9 +21,10 @@ from cairnward.config.loader import Config
 from cairnward.mcp.jsonrpc import McpError
 from cairnward.mcp.launch import Launcher, LaunchError, Started
 from cairnward.mcp.pins import PinStore, ToolState
+from cairnward.policy.approvals import arguments_digest, arguments_preview
 from cairnward.policy.engine import Action, PolicyEngine
 from cairnward.policy.provenance import ProvenanceTracker
-from cairnward.redaction import check_outbound, value_texts
+from cairnward.redaction import Scanner, check_outbound, value_texts
 
 if TYPE_CHECKING:
     # The MCP SDK takes about half a second to import, and the core only needs it once an MCP
@@ -330,6 +331,11 @@ class McpHub:
                     out.append({**v.definition, "name": exposed_name(server, v.definition["name"])})
         return out, problems
 
+    def _arguments_preview(self, arguments: dict[str, Any]) -> str:
+        """What an approval request shows of a tool call's arguments (TASK-75): shortened,
+        with secrets masked by the redaction patterns (not Presidio: it's only a preview)."""
+        return arguments_preview(arguments, Scanner.from_config(self.cfg.main.redaction))
+
     def _plugin_output(self, client: str, run_id: str | None, server: str) -> tuple[str, ...]:
         """Plugins whose output came before this call (rule 6). A plugin's own next tool
         gains nothing it didn't have, so it isn't counted."""
@@ -363,6 +369,8 @@ class McpHub:
             actor=f"agent:{client}" if run_id else f"client:{client}",
             plugin_output=self._plugin_output(client, run_id, server),
             details={"tool_hash": view.state.hash[:16]},
+            arguments=self._arguments_preview(arguments),
+            arguments_digest=arguments_digest(arguments),
         )  # fmt: skip
         if not view.offered:
             from cairnward.policy.engine import Decision
@@ -494,7 +502,9 @@ class McpHub:
                         client=client, run_id=run_id, conversation_id=conversation,
                         actor=f"agent:{client}" if run_id else f"client:{client}",
                         plugin_output=self._plugin_output(client, run_id, BUILTIN),
-                        details={"path": str(arguments.get("path", ""))[:200]})  # fmt: skip
+                        details={"path": str(arguments.get("path", ""))[:200]},
+                        arguments=self._arguments_preview(arguments),
+            arguments_digest=arguments_digest(arguments))  # fmt: skip
         decision = await asyncio.to_thread(self.engine.check, action)
         if not decision.allowed:
             await asyncio.to_thread(self.engine.audit_deny, decision)

@@ -9,6 +9,25 @@ Before 2026-11-24 each session wrote a separate handoff:
 [2026-11-10](handoff-2026-11-10.md), [2026-11-05](handoff-2026-11-05.md). They're kept as
 history; their open items are now in the task list.
 
+## 2026-12-03: approvals show what a tool call would send (TASK-75)
+- An approval for a tool call showed the server and tool but not the arguments (I43, T-42).
+  Requests now carry a preview of the arguments (JSON, cut at 2,000 characters, secrets masked
+  by the redaction patterns, unprintable characters escaped) and their SHA-256, and a count of
+  requests for that tool from the run or client. The terminal and the dashboard show them, and
+  say a remembered yes covers any arguments. Notifications, the server log and the audit log
+  don't get the text.
+- Found while doing it: "yes to all like it" answered pending calls to the same tool whatever
+  their arguments, and a late yes approved a client's retry even with different arguments.
+  Both now need identical arguments.
+- Tested for real: 16 new tests (`tests/test_approval_arguments.py`), one through the proxy with
+  the real fake MCP server checking the audit log holds no argument text, and the dashboard in
+  a real Chromium with a tool-call approval whose arguments hold markup (shown as text, not
+  run). Full suite: 813 passed, 110 skipped (sandbox, Rust and similar not set up here).
+- New: TASK-76, an `approval_detail` setting (brief, standard, full); `brief` counts as a
+  weakening.
+- The browser test needed the container's own Chromium (`executablePath`, not committed), and
+  it logs a 404 that also happens without this change; not investigated.
+
 ## 2026-12-03: where Cairnward sits between agents and MCP; a red-team check
 - The owner asked whether the docs say how Cairnward relates to MCP hosts, clients and servers
   and to agent harnesses, and whether it is a monitor. The stack table in `overview.md` covered

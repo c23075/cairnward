@@ -196,6 +196,17 @@ def scan_texts(scanner: Scanner, texts: Iterable[str]) -> Report:
     return Report(secrets, personal, list(scanner.unavailable))
 
 
+def mask_secrets(scanner: Scanner, text: str) -> str:
+    """`text` with each secret replaced by `[secret: kind]`. Personal data is left as is."""
+    out, last = [], 0
+    for f in scanner.scan(text):
+        if f.category != "secret":
+            continue
+        out += [text[last : f.start], f"[secret: {f.kind}]"]
+        last = f.end
+    return "".join(out) + text[last:]
+
+
 def message_texts(messages: list[dict[str, Any]]) -> Iterator[str]:
     """The text an OpenAI-style conversation would send (content parts, tool calls)."""
     for m in messages:

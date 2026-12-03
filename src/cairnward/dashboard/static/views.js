@@ -26,6 +26,9 @@ function approvalCard(item, refresh) {
     refresh();
   };
   const yes = item.run_id && item.kind === "net.connect" ? "Yes, for this run" : "Yes, once";
+  // A remembered yes covers the tool whatever it later sends: the labels say so.
+  const args = item.arguments !== null && item.arguments !== undefined;
+  const anyArgs = args ? ", any arguments" : "";
   return h("article", { class: "card", "aria-label": `${item.kind} ${item.target}` },
     h("h2", {}, `${item.kind}: `, h("span", { class: "mono" }, item.target)),
     item.gave_up ? h("p", { class: "muted" }, "The client stopped waiting; yes applies to its retry.") : null,
@@ -34,12 +37,17 @@ function approvalCard(item, refresh) {
       "Make sure this request is what you wanted:",
       h("ul", {}, item.provenance.map(p => h("li", {}, p)))) : null,
     h("dl", {}, h("dt", {}, "Why"), h("dd", {}, item.reason), h("dt", {}, "Risk"), h("dd", {}, item.risk),
-      h("dt", {}, "Where"), h("dd", {}, where), h("dt", {}, "Waiting"), h("dd", {}, `${Math.round(item.age_s)} s`)),
+      h("dt", {}, "Where"), h("dd", {}, where), h("dt", {}, "Waiting"), h("dd", {}, `${Math.round(item.age_s)} s`),
+      args ? h("dt", {}, "It would send") : null,
+      args ? h("dd", {}, h("pre", { class: "mono wrap" }, item.arguments),
+        item.arguments_digest ? h("span", { class: "muted" }, `SHA-256 ${item.arguments_digest.slice(0, 16)}…`) : null) : null,
+      item.asked > 1 ? h("dt", {}, "Asked") : null,
+      item.asked > 1 ? h("dd", {}, `Request ${item.asked} for ${item.target} from this ${item.run_id ? "run" : "client"}`) : null),
     h("div", { class: "actions" },
       h("button", { type: "button", class: "primary", onclick: () => answer(true) }, yes),
-      item.rememberable && item.conversation_id ? h("button", { type: "button", onclick: () => answer(true, "conversation") }, "Yes, this conversation") : null,
-      item.rememberable ? h("button", { type: "button", onclick: () => answer(true, "environment") }, "Yes, this environment") : null,
-      item.similar ? h("button", { type: "button", onclick: () => answer(true, "once", true) }, `Yes to all ${item.similar + 1} like it`) : null,
+      item.rememberable && item.conversation_id ? h("button", { type: "button", onclick: () => answer(true, "conversation") }, `Yes, this conversation${anyArgs}`) : null,
+      item.rememberable ? h("button", { type: "button", onclick: () => answer(true, "environment") }, `Yes, this environment${anyArgs}`) : null,
+      item.similar ? h("button", { type: "button", onclick: () => answer(true, "once", true) }, `Yes to all ${item.similar + 1} ${args ? "identical" : "like it"}`) : null,
       h("button", { type: "button", class: "danger", onclick: () => answer(false) }, "No")));
 }
 

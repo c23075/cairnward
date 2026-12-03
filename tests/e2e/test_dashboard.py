@@ -137,10 +137,14 @@ def test_dashboard_in_a_browser(tmp_path: Path) -> None:
                     c.post(
                         "http://cairnward/v1/approvals/ask",
                         json={
-                            "kind": "net.connect",
-                            "target": "pypi.org:443",
+                            "kind": "tool.call",
+                            "target": "github/create_issue",
                             "risk": "medium",
-                            "reason": "network = ask",
+                            "reason": "tools = ask",
+                            # what the call would send (TASK-75), with markup that must
+                            # show as text, never run
+                            "arguments": '{"title": "Bug <img src=x onerror=window.pwned3=1>"}',
+                            "arguments_digest": "ab" * 32,
                             "environment": "coding",
                             "client": "e2e",
                             "initiated_by": "model",
@@ -182,7 +186,9 @@ def test_dashboard_in_a_browser(tmp_path: Path) -> None:
     assert out["landed"] == "/"  # the token left the address bar
     assert out["badge"].startswith("Privacy: Balanced")
     assert out["firstTab"] == "Skip to content"
-    assert "pypi.org:443" in out["approvalTitle"] and out["provenanceShown"]
+    assert "github/create_issue" in out["approvalTitle"] and out["provenanceShown"]
+    assert out["argumentsShown"] == '{"title": "Bug <img src=x onerror=window.pwned3=1>"}'
+    assert out["pwned3"] is False and "any arguments" in out["environmentButton"]
     assert asked and asked[0]["granted"] is True and asked[0]["by"] == "user (dashboard)"
     assert out["rows"] == 1 and out["messageText"].endswith(evil) and out["pwned"] is False
     assert out["locked"] is True

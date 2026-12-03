@@ -1,10 +1,11 @@
 ---
 id: TASK-75
 title: Show tool-call arguments in approval requests
-status: To Do
+status: Done
 assignee:
   - '@agent'
 created_date: '2026-12-03T13:41:37Z'
+updated_date: '2026-12-03T13:55:40Z'
 labels:
   - security
   - clients

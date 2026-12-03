@@ -468,3 +468,27 @@ async def test_redaction_on_tool_arguments(paths: Paths) -> None:
             await hub.aclose()
         posts = [r for r in audit.records() if r.action == "tool.call" and r.phase == "post"]
         assert len(posts) == 1  # only the clean call reached the server
+
+
+@unix_only
+async def test_approval_shows_the_tool_calls_arguments_not_the_audit(paths: Paths) -> None:
+    """TASK-75, through the real proxy and a real MCP server: the approver sees what the call
+    would send, secrets masked; the audit log keeps digests, not the text."""
+    cfg = setup(paths, privacy='isolation = "off"\nmcp_pinning = "off"\napprovals = "tiered"')
+    with AuditLog.open(paths) as audit:
+        hub = make_hub(cfg, audit, answer=False)
+        try:
+            args = {"text": "visible-words AKIAABCDEFGHIJKLMNOP"}
+            res = await hub.call("e", "fake__echo", args, client="cli")
+            assert res["isError"]
+            approver = hub.engine.approver
+            assert isinstance(approver, ScriptedApprover)
+            shown = approver.asked[0]
+            assert shown.arguments is not None and "visible-words" in shown.arguments
+            assert "AKIAABCDEFGHIJKLMNOP" not in shown.arguments
+            assert "[secret: aws_access_key]" in shown.arguments
+            assert shown.arguments_digest and len(shown.arguments_digest) == 64
+            records = json.dumps([r.__dict__ for r in audit.records()], default=str)
+            assert "visible-words" not in records and "AKIAABCDEFGHIJKLMNOP" not in records
+        finally:
+            await hub.aclose()

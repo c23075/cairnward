@@ -35,6 +35,14 @@ def describe(item: dict[str, Any]) -> str:
         f"  why    : {item['reason']}",
         f"  where  : {', '.join(w for w in where if w)}",
     ]
+    if item.get("arguments") is not None:
+        lines.append(f"  sends  : {item['arguments']}")
+        if item.get("arguments_digest"):
+            lines.append(f"           (SHA-256 {str(item['arguments_digest'])[:16]}…)")
+    if int(item.get("asked") or 1) > 1:
+        who = "run" if item.get("run_id") else "client"
+        lines.append(f"  asked  : {_ordinal(int(item['asked']))} request for {item['target']} "
+                     f"from this {who}")  # fmt: skip
     if item.get("provenance"):
         lines.append(
             "  NOTE   : untrusted content entered the conversation since your last message:"
@@ -43,11 +51,20 @@ def describe(item: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def _ordinal(n: int) -> str:
+    suffix = "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    return f"{n}{suffix}"
+
+
 def options(item: dict[str, Any]) -> str:
     yes = "this run" if item.get("run_id") and item["kind"] == "net.connect" else "once"
-    extra = "  [a] yes to all like it" if item.get("similar") else ""
+    same = "identical" if item.get("arguments") is not None else "like it"
+    extra = f"  [a] yes to all {int(item['similar']) + 1} {same}" if item.get("similar") else ""
     if item.get("rememberable"):
-        return f"[y] yes, {yes}  [c] this conversation  [e] this environment{extra}  [n] no"
+        # A remembered yes covers this tool whatever it is later asked to send: say so.
+        any_args = ", any arguments" if item.get("arguments") is not None else ""
+        return (f"[y] yes, {yes}  [c] this conversation{any_args}  "
+                f"[e] this environment{any_args}{extra}  [n] no")  # fmt: skip
     return f"[y] yes, {yes}{extra}  [n] no"
 
 
