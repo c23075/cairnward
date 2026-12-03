@@ -15,8 +15,12 @@ history; their open items are now in the task list.
   the layers but not that. New section there: Cairnward is the model provider and one MCP server
   to the harness, an ordinary client to models and servers, not an orchestrator; it enforces
   inline, before each effect, and a sandboxed agent can't route around it.
-- New: TASK-71, red-teaming Cairnward with an AI pen-test plugin (a check, `could-reveal-bugs`,
-  `security`), to complement the outside review (TASK-9, TASK-39).
+- New: TASK-71, red-teaming Cairnward with AI pen-test agents (Strix, PentAGI, ARTEX) and
+  auditing its code with Cloudflare's security-audit skill (a check, `could-reveal-bugs`,
+  `security`), to complement the outside review (TASK-9, TASK-39). TASK-72, scanning plugins,
+  skills and MCP servers before they are approved (SkillSpector, mcp-scan, Cisco's mcp-scanner),
+  as advice shown in the approval; sandboxing and tool pinning stay the controls. Tools named
+  from the owner's list and a web search on 2026-12-03; none was run.
 - Ran: `tasks.py check`. Docs only.
 
 ## 2026-12-01: the clone URL, and ADR-0023 recorded as deferred
