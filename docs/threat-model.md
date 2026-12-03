@@ -1,6 +1,7 @@
 # Cairnward threat model
 
-Status: Draft v0.8. Reviews, newest first:
+Status: Draft v0.9. Reviews, newest first:
+- 2026-12-03: adversaries named, outside agents and adversarial agents ([review](reviews/threat-model-2026-12-03.md))
 - 2026-11-24: TLS inspection without isolation, and environments per client ([review](reviews/threat-model-2026-11-24.md))
 - 2026-11-10: the Rust egress data path ([review](reviews/rust-data-path-2026-11-10.md))
 - 2026-11-10: database encryption and Merkle checkpoints ([review](reviews/threat-model-2026-11-10.md))
@@ -15,6 +16,22 @@ Review this document whenever a component, data flow or trust boundary changes, 
 **Assumed configuration:** the **Strict** preset (spec §5.0). Every protection is optional. A control listed here applies only when its setting is on. `cairnward privacy show` tells you which controls are active in each environment. All the limitations in one place: [limitations.md](limitations.md).
 
 ---
+
+## Adversaries
+
+Who the threats below come from. Any of them may be a person or an AI agent. An agent attacker
+is faster, keeps trying, and adapts to what it sees, so a control that relies on an attack being
+rare, slow or fixed is weaker against it (T-41 to T-44).
+
+| Adversary | What they can do | Threats |
+|---|---|---|
+| **The agent running under Cairnward**, steered by injected content or working against you on purpose | Run commands in its sandbox, call models and tools, ask for hosts, ask you to approve things | T-07, T-12 to T-14, T-17, T-19, T-21, T-29, T-34, T-37, T-40, T-41, T-42 |
+| **Authors of content the agent reads**: web pages, PDFs, repositories, tool results | Plant instructions, including ones that change in response to the agent | T-07, T-14, T-23, T-30, T-44 |
+| **Authors of tools, MCP servers and plugins** | Ship poisoned tool descriptions, change them after approval, steer the model through output | T-04, T-22, T-25, T-29, T-30, T-44 |
+| **The supply chain**: dependencies, releases, client updates, model files | Ship malicious code that runs with Cairnward's or a client's rights | T-15, T-16, T-20 |
+| **Other programs and people on this machine**, and web pages in your browser | Call the local API, use a client's key, reach local model servers outside the sandbox | T-01, T-02, T-39 |
+| **Someone with your disk, a backup or a synced folder** | Read stored data, recover deleted data, send crafted sync events | T-05, T-09, T-10, T-27 |
+| **Outsiders on the internet, people or agents** | Find exposed keys and accounts at machine speed, run hostile sites and servers, impersonate sites | T-33, T-43, T-44 |
 
 ## 1. Assets
 
@@ -90,6 +107,10 @@ The model is **not** a trusted component: anything it decides passes through the
 | T-38 | Info disclosure | The database key (D80) exposed: read from a process's environment, a key reference, the wrapped key file plus a weak passphrase, or memory. Or lost, leaving the databases unreadable | Passphrase-wrapped key (age scrypt). Handed to the sandboxed core on stdin, not in its environment. An `env:` reference removed once read. Agents, MCP servers and plugins get allow-listed environments. A key reference warned and snapshot-recorded. The wrapped key saved before conversion and backed up. Residual: an `env:` reference stays readable in that process's `/proc`. A backup's plain export is in memory while it runs (on disk only without a memory folder, I40). The key is in memory while running | §5.5 | FR-ENC-1 |
 | T-39 | Spoofing, info disclosure | The decision socket (B10) used by something other than the Rust binary: the isolated core can reach any Unix socket, and with a run's inspecting session could ask for CA-signed certificates and their key, or write records on egress's behalf | A random secret on the first line of every connection, given to the binary on stdin only (never env or argv). 0600 socket. The CA key never leaves Python. Certificates only for sessions the policy marked for inspection. Found and fixed in review (R1) | §3.2 | FR-NET-1, FR-NET-2 |
 | T-40 | Elevation of privilege | A client, or an agent using a client's own key, names a more open environment (`cw/<env>:…`) and so a weaker privacy level | Run keys are pinned to their run's environment. A client's own key can be limited with `environments` in `clients.toml` (D86): other environments get `403`, audited, on chat, embeddings, models and MCP. `client add` limits new clients to the default environment; `doctor` warns about unlimited keys that can reach a more open one. Residual: a key left unlimited, or limited to an environment that is itself open | §4.1 | FR-PRIV-2 |
+| T-41 | Elevation of privilege | An agent works against you on purpose: it probes for a way out (sandbox, egress, local hosts, other environments) over many attempts, choosing the next from what was refused | The same controls as T-07, T-12, T-19, T-21 and T-34: OS sandbox, network only through egress, refusals of this machine's addresses. Every refused attempt is in the audit log; per-run limits (T-13). Residual: refusals are recorded one by one, nothing flags a run that keeps probing (*planned*: an alert on repeated refusals, TASK-73). Not yet tested by an adversarial agent (TASK-71) | §3.2, §5.3 | TASK-71 |
+| T-42 | Elevation of privilege (through the person) | Approval fatigue: an agent sends many requests, or words them to look routine, until you approve a harmful one | High-risk actions always asked and never remembered (D54). User-only actions in Cairnward's own dialog, with the untrusted content that came before them shown (D46). Similar pending approvals answered together. No answer counts as no. Residual: a person can still approve a bad request; a tool call's approval shows the server and tool but not its arguments, so a routine-looking request can carry a harmful payload (*planned*: show them, TASK-75); there is no limit on how many approval requests a run may send (*planned*, TASK-73) | §5.3 | — |
+| T-43 | Info disclosure, spoofing | Outside agents find exposed credentials at machine speed: the anchor repository's deploy key, API keys, or secrets an agent wrote into a workspace that is later pushed | Secrets kept out of config files (`env:`/`keyring:` references); outbound redaction blocks secrets in model, MCP and plugin traffic. The deploy key writes only the anchors repository, and checkpoints are signed with a separate key, so a stolen deploy key can delete anchors but not forge them. Residual: secrets an agent writes into files are not scanned before you push them; protect the anchors repository's history (no force-push, TASK-74) | §5.2, §5.4 | TASK-71 |
+| T-44 | Tampering | Adaptive attacks from outside: a site, MCP server or another party's agent changes what it injects in response to your agent, or behaves well until approved | Tool definitions pinned by hash; changed tools held for review (T-04). Network off or allow-listed per environment. Untrusted content tracked before user-only actions (T-14). Residual: a server's answers are not pinned, only its definitions, and prompt injection can't be prevented, only limited (accepted risks, §6). Agent-to-agent traffic gets no special handling: it is HTTP or MCP through egress like any other | §4.2, §5.3 | TASK-71 |
 
 ## 4. LINDDUN privacy threats
 

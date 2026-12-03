@@ -12,6 +12,44 @@ proxy, a policy engine with human approvals, redaction, an egress proxy (the onl
 network), a hash-chained audit log and an encrypted transcript vault. Agents run in an OS sandbox.
 The model and its clients are treated as untrusted; enforcement sits outside them.
 
+## Where it sits between agents, models and MCP servers
+
+In MCP's terms, a host application runs clients that connect to servers offering tools. An agent
+harness (Claude Code, Aider, opencode, a chat app) is the loop that calls a model, reads the tool
+calls it asks for, and runs them. Cairnward sits on every connection that loop makes:
+
+```text
+ harness or chat app  ──model calls──▶  model gateway  ──▶  local or hosted models
+ (in Cairnward's      ──tool calls───▶  MCP proxy      ──▶  MCP servers, plugins
+  OS sandbox)         ──network──────▶  egress proxy   ──▶  allow-listed hosts
+                                             │
+                          policy · approvals · redaction · audit log
+```
+
+- **To the harness, Cairnward is the model provider and one MCP server.** It offers an
+  OpenAI-compatible endpoint and a proxy that lists the tools of the servers behind it.
+- **To models and MCP servers, it is an ordinary client.** They need no changes.
+- **Plugins are MCP servers under Cairnward's contract**: no network of their own; models and
+  outside requests only through Cairnward ([plugins](plugins.md)).
+- **It is not a harness or an orchestrator.** It doesn't plan, choose tools or call them on its
+  own. Those stay with the agent.
+
+### Enforcement, not only monitoring
+
+A monitoring tool sees a copy of the traffic and reports afterwards. Cairnward is different in
+two ways:
+1. **It is inline.** Each model call, tool call and connection is checked before it happens, and
+   can be allowed, denied, held for your approval or redacted. The audit record is written before
+   the effect, so the log can't miss what happened through Cairnward.
+2. **It can't be routed around by a sandboxed agent.** The sandbox gives the agent no network of
+   its own, so Cairnward is its only way out. Programs outside the sandbox can still reach the
+   network and local model servers directly ([spec §3.2](spec.md)), so only traffic through
+   Cairnward is covered.
+
+On one person's machine, that makes Cairnward most of the governance stack: you write the policy,
+it enforces it, and its log is the record. In a company it is the local enforcement point and a
+source of evidence; deciding policy and watching many machines belong to the central layers below.
+
 ## Where it sits in an agentic system stack
 
 
