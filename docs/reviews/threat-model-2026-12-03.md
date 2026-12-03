@@ -31,5 +31,7 @@ No component, data flow or trust boundary changed. This review adds structure an
 ## Findings
 - Nothing flags a run whose requests keep being refused (T-41), and approval requests have no
   limit per run (T-42): TASK-73.
+- A tool call's approval request doesn't show the call's arguments (found in `mcp/hub.py`), so the
+  owner approves `github/create_issue` without seeing the issue text (T-42): TASK-75.
 - Secrets an agent writes into workspace files aren't scanned before the owner pushes them, and
   a stolen deploy key can delete anchors, though not forge them (T-43): TASK-74.

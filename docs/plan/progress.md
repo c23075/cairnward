@@ -25,7 +25,8 @@ history; their open items are now in the task list.
   section, saying any adversary may be an AI agent; new threats T-41 (an agent probing for a way
   out), T-42 (approval fatigue), T-43 (outside agents finding exposed credentials) and T-44
   (adaptive injection). Follow-ups: TASK-73 (flag probing runs, limit approval requests) and
-  TASK-74 (protect the anchors repository, scan workspaces for secrets).
+  TASK-74 (protect the anchors repository, scan workspaces for secrets). Found while answering
+  how detailed approvals are: a tool call's approval shows no arguments (T-42), TASK-75.
 - Ran: `tasks.py check`. Docs only.
 
 ## 2026-12-01: the clone URL, and ADR-0023 recorded as deferred
