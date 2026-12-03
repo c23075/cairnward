@@ -20,6 +20,10 @@ history; their open items are now in the task list.
   OSINT and audits, what it doesn't (sources, links from findings to sources, safe disclosure,
   traffic outside it, which model ran), and how it relates to traceability, explainability,
   interpretability and teachability.
+- Threat model v0.10: agents that start other agents. New threats T-45 (confused deputy across
+  agents), T-46 (injection spreading between agents), T-47 (limits split across agents); T-06's
+  residual names sub-agents inside a run. Review addendum; TASK-81, a design for multi-agent
+  workflows.
 - Ran: `tasks.py check`. Docs and the task list only.
 
 ## 2026-12-03: approvals show what a tool call would send (TASK-75)

@@ -35,3 +35,19 @@ No component, data flow or trust boundary changed. This review adds structure an
   owner approves `github/create_issue` without seeing the issue text (T-42): TASK-75.
 - Secrets an agent writes into workspace files aren't scanned before the owner pushes them, and
   a stolen deploy key can delete anchors, though not forge them (T-43): TASK-74.
+
+## Addendum: agents that start other agents (version 0.10)
+
+The owner asked how workflows of several agents change the model. Cairnward stays a gateway that
+doesn't coordinate agents, but it sees each run on its own, not how runs relate.
+
+- **New threats:** T-45 (a confused deputy across agents), T-46 (injection spreading between
+  agents, including through a shared workspace), T-47 (limits and approvals split across agents).
+- **T-06:** its residual now says a sub-agent inside one run shares the run's key and actor, and
+  nothing links the runs of one workflow.
+- **Checked:** run keys are pinned to an environment (T-40); per-run, per-client and
+  per-environment budgets exist (T-13); plugin output is untrusted (T-30); untrusted content is
+  tracked per client and run (spec §5.3).
+- **Follow-up:** TASK-81, a design for multi-agent workflows: the chain of who started whom,
+  delegation that never widens access, a workflow ID, limits and approvals per workflow, content
+  followed across agents, and workspaces per agent.
