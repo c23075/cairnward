@@ -6,8 +6,9 @@ far along it is, [status.md](status.md).
 
 ## What it is
 
-A local privacy gateway for AI chat clients and coding agents on one person's machine, or next to
-one agent workload. Everything an agent reaches goes through it: a model gateway, an MCP and tool
+A local privacy and security gateway for AI chat clients and coding agents, on one person's machine or
+next to one agent workload. It enforces policy on every model call, tool call and connection, and
+keeps a tamper-evident audit log. Everything an agent reaches goes through it: a model gateway, an MCP and tool
 proxy, a policy engine with human approvals, redaction, an egress proxy (the only way out to the
 network), a hash-chained audit log and an encrypted transcript vault. Agents run in an OS sandbox.
 The model and its clients are treated as untrusted; enforcement sits outside them.

@@ -1,7 +1,7 @@
 [project]
 name = "cairnward"
 version = "0.1.0"
-description = "Local privacy gateway for AI clients and agents"
+description = "Local privacy and security gateway for AI agents and chat apps: enforcement and a tamper-evident audit log"
 requires-python = ">=3.12"
 license = "Apache-2.0"
 license-files = ["LICENSE"]

@@ -9,6 +9,15 @@ Before 2026-11-24 each session wrote a separate handoff:
 [2026-11-10](handoff-2026-11-10.md), [2026-11-05](handoff-2026-11-05.md). They're kept as
 history; their open items are now in the task list.
 
+## 2026-12-03: "privacy and security gateway"; roadmap tasks
+- The owner renamed what Cairnward is: a local privacy and security gateway that enforces policy
+  and keeps a tamper-evident audit log. README, `docs/overview.md`, AGENTS.md and `pyproject.toml`
+  say so; "local" stays, since it runs on one machine or next to one agent.
+- New tasks for the identity's gaps that had none: TASK-77 (an identity per agent), TASK-78
+  (redact attachments and images), TASK-79 (alerts from the audit log), TASK-80 (owner: whether
+  the roadmap includes central policy and a fleet view for companies).
+- Ran: `tasks.py check`. Docs and the task list only.
+
 ## 2026-12-03: approvals show what a tool call would send (TASK-75)
 - An approval for a tool call showed the server and tool but not the arguments (I43, T-42).
   Requests now carry a preview of the arguments (JSON, cut at 2,000 characters, secrets masked
