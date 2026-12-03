@@ -10,7 +10,7 @@ Grouped by what you're here to do. Start with the [overview](overview.md) if you
 - [Plugins](plugins.md): the plugin contract, for MCP servers built for Cairnward
 
 ## Evaluating it
-- [Overview](overview.md): what it is and where it sits in an agentic system stack
+- [Overview](overview.md): what it is and where it sits in an agentic system stack, and how it differs from similar projects
 - [Status](status.md): where things stand, open issues, what's tested for real and what only against stand-ins
 - [Limitations](limitations.md): what the protections don't do, in one place
 - [Agent security and privacy today](landscape.md): the state of the industry, and how Cairnward compares
