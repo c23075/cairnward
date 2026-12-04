@@ -3,8 +3,9 @@
 These are the instructions for any AI coding agent working in this repository. CLAUDE.md points
 here, so edit this file, not that one.
 
-A local privacy gateway (model gateway, egress proxy, policy engine, audit log, transcript
-vault, MCP proxy, plugin contract) for one person's machine. Literature research is a separate project
+A local privacy and security gateway for one person's machine: it enforces policy and keeps a
+tamper-evident audit log (model gateway, egress proxy, policy engine, audit log, transcript vault,
+MCP proxy, plugin contract). Literature research is a separate project
 (`literature-review-agent-plugin`, ADR-0017): nothing here may depend on it.
 Python 3.12+, uv, Apache-2.0. Docs index by reader: `docs/README.md`; overview and stack
 position: `docs/overview.md`. Design: `docs/spec.md` (decisions D1–D86), ADRs in

@@ -1,6 +1,8 @@
 # Cairnward
 
-**A local privacy gateway for AI clients and agents, for one person on one machine.**
+**A local privacy and security gateway for AI agents and chat apps, for one person on one machine.
+It enforces your policy on every model call, tool call and connection, and keeps a
+tamper-evident audit log.**
 
 Local AI tools run on your computer, but they rarely show what they did or enforce what can
 leave it. Cairnward sits between your chat apps, coding agents and models. It checks every
