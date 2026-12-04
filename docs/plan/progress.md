@@ -9,6 +9,13 @@ Before 2026-11-24 each session wrote a separate handoff:
 [2026-11-10](handoff-2026-11-10.md), [2026-11-05](handoff-2026-11-05.md). They're kept as
 history; their open items are now in the task list.
 
+## 2026-12-04: skills aren't pinned (TASK-82)
+- Found while explaining how Cairnward serves skills: MCP tool definitions are pinned by hash and
+  held for review when they change, but skills (`skills.py`, served as MCP prompts and resources)
+  have no review step, so a changed `SKILL.md` is served at once.
+- New task: TASK-82, pin skills by hash as tools are. It complements TASK-72 (scanning before
+  registration). No code changed; nothing ran beyond `tasks.py check`.
+
 ## 2026-12-03: "privacy and security gateway"; roadmap tasks
 - The owner renamed what Cairnward is: a local privacy and security gateway that enforces policy
   and keeps a tamper-evident audit log. README, `docs/overview.md`, AGENTS.md and `pyproject.toml`
