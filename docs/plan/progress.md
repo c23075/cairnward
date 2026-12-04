@@ -9,12 +9,29 @@ Before 2026-11-24 each session wrote a separate handoff:
 [2026-11-10](handoff-2026-11-10.md), [2026-11-05](handoff-2026-11-05.md). They're kept as
 history; their open items are now in the task list.
 
-## 2026-12-04: skills aren't pinned (TASK-77)
+## 2026-12-04: skills aren't pinned (TASK-82)
 - Found while explaining how Cairnward serves skills: MCP tool definitions are pinned by hash and
   held for review when they change, but skills (`skills.py`, served as MCP prompts and resources)
   have no review step, so a changed `SKILL.md` is served at once.
-- New task: TASK-77, pin skills by hash as tools are. It complements TASK-72 (scanning before
+- New task: TASK-82, pin skills by hash as tools are. It complements TASK-72 (scanning before
   registration). No code changed; nothing ran beyond `tasks.py check`.
+
+## 2026-12-03: "privacy and security gateway"; roadmap tasks
+- The owner renamed what Cairnward is: a local privacy and security gateway that enforces policy
+  and keeps a tamper-evident audit log. README, `docs/overview.md`, AGENTS.md and `pyproject.toml`
+  say so; "local" stays, since it runs on one machine or next to one agent.
+- New tasks for the identity's gaps that had none: TASK-77 (an identity per agent), TASK-78
+  (redact attachments and images), TASK-79 (alerts from the audit log), TASK-80 (owner: whether
+  the roadmap includes central policy and a fleet view for companies).
+- `docs/overview.md` gains "Provenance and traceability": what Cairnward records for research,
+  OSINT and audits, what it doesn't (sources, links from findings to sources, safe disclosure,
+  traffic outside it, which model ran), and how it relates to traceability, explainability,
+  interpretability and teachability.
+- Threat model v0.10: agents that start other agents. New threats T-45 (confused deputy across
+  agents), T-46 (injection spreading between agents), T-47 (limits split across agents); T-06's
+  residual names sub-agents inside a run. Review addendum; TASK-81, a design for multi-agent
+  workflows.
+- Ran: `tasks.py check`. Docs and the task list only.
 
 ## 2026-12-03: approvals show what a tool call would send (TASK-75)
 - An approval for a tool call showed the server and tool but not the arguments (I43, T-42).
