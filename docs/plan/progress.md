@@ -9,6 +9,13 @@ Before 2026-11-24 each session wrote a separate handoff:
 [2026-11-10](handoff-2026-11-10.md), [2026-11-05](handoff-2026-11-05.md). They're kept as
 history; their open items are now in the task list.
 
+## 2026-12-04: skills aren't pinned (TASK-77)
+- Found while explaining how Cairnward serves skills: MCP tool definitions are pinned by hash and
+  held for review when they change, but skills (`skills.py`, served as MCP prompts and resources)
+  have no review step, so a changed `SKILL.md` is served at once.
+- New task: TASK-77, pin skills by hash as tools are. It complements TASK-72 (scanning before
+  registration). No code changed; nothing ran beyond `tasks.py check`.
+
 ## 2026-12-03: approvals show what a tool call would send (TASK-75)
 - An approval for a tool call showed the server and tool but not the arguments (I43, T-42).
   Requests now carry a preview of the arguments (JSON, cut at 2,000 characters, secrets masked
